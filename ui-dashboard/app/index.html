@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EAI UTS | Microservices Dashboard Final</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body class="bg-gray-50 min-h-screen font-sans">
+    <div class="max-w-6xl mx-auto px-4 py-10">
+        
+        <!-- HEADER SECTION -->
+        <header class="flex flex-col md:flex-row justify-between items-center mb-12 border-b pb-6">
+            <div>
+                <h1 class="text-3xl font-extrabold text-slate-800 tracking-tight">Membangun Sistem Terintegrasi Antar Layanan</h1>
+                <p class="text-slate-500 font-medium">Service-to-Service Communication</p>
+            </div>
+            <div class="flex gap-4 mt-4 md:mt-0">
+                <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-blue-100">
+                    <span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-blue-500"></span></span>
+                    <span class="text-xs font-bold text-slate-600">PORT: 8001 (User)</span>
+                </div>
+                <div class="flex items-center gap-2 bg-white px-4 py-2 rounded-lg shadow-sm border border-emerald-100">
+                    <span class="relative flex h-3 w-3"><span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span><span class="relative inline-flex rounded-full h-3 w-3 bg-emerald-500"></span></span>
+                    <span class="text-xs font-bold text-slate-600">PORT: 8002 (Order)</span>
+                </div>
+            </div>
+        </header>
+
+        <main class="grid grid-cols-1 lg:grid-cols-2 gap-10">
+            
+            <!-- USER DASHBOARD (Profil & Histori) -->
+            <section class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="bg-indigo-600 p-6">
+                    <h2 class="text-white text-xl font-bold flex items-center gap-2">
+                        <i data-lucide="layout-dashboard"></i> User Service Dashboard
+                    </h2>
+                </div>
+                <div class="p-8">
+                    <!-- Input Fetch -->
+                    <div class="flex gap-3 mb-8">
+                        <input type="number" id="userIdInput" placeholder="Masukkan User ID (Contoh: 4)..." 
+                            class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 focus:border-indigo-500 focus:bg-white outline-none transition-all">
+                        <button onclick="getDashboardData()" 
+                            class="bg-indigo-600 text-white font-bold px-8 py-3 rounded-xl hover:bg-indigo-700 transition shadow-lg shadow-indigo-100">
+                            Fetch
+                        </button>
+                    </div>
+
+                    <!-- Informasi User & Histori -->
+                    <div id="userInfo" class="hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
+                        <div class="bg-indigo-50 p-6 rounded-2xl mb-6">
+                            <h3 class="text-xs font-black text-indigo-400 uppercase tracking-widest mb-1">Data Profil</h3>
+                            <p class="text-2xl font-bold text-slate-800" id="userName">-</p>
+                            <p class="text-slate-500 font-medium" id="userEmail">-</p>
+                        </div>
+                        
+                        <div>
+                            <h3 class="text-xs font-black text-slate-400 uppercase tracking-widest mb-4">Riwayat Transaksi Terintegrasi</h3>
+                            <!-- CONTAINER UTAMA HISTORI (Target render dari index.js) -->
+                            <div id="orderHistory" class="space-y-3 min-h-[100px]">
+                                <p class="text-slate-400 italic text-sm p-2 text-center">Belum ada data...</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- RIGHT: CREATE ORDER FORM -->
+            <section class="bg-white rounded-3xl shadow-xl border border-slate-100 overflow-hidden">
+                <div class="bg-emerald-600 p-6">
+                    <h2 class="text-white text-xl font-bold flex items-center gap-2">
+                        <i data-lucide="plus-circle"></i> Create Order Service
+                    </h2>
+                </div>
+                <div class="p-8 space-y-5">
+                    <div>
+                        <label class="block text-sm font-bold text-slate-600 mb-2">User ID Pembeli</label>
+                        <input type="number" id="orderUserId" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none" placeholder="Masukkan ID yang sudah terdaftar">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-600 mb-2">Nama Produk</label>
+                        <input type="text" id="productName" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none" placeholder="Contoh: Gaming Mouse">
+                    </div>
+                    <div>
+                        <label class="block text-sm font-bold text-slate-600 mb-2">Harga (Rp)</label>
+                        <input type="number" id="totalPrice" class="w-full bg-slate-50 border-2 border-slate-100 rounded-xl px-4 py-3 focus:border-emerald-500 outline-none" placeholder="500000">
+                    </div>
+                    
+                    <button onclick="submitOrder()" 
+                        class="w-full bg-emerald-600 text-white font-black py-4 rounded-xl hover:bg-emerald-700 transition shadow-lg shadow-emerald-100 uppercase tracking-wide">
+                        Proses Transaksi
+                    </button>
+                    
+                    <!-- Notifikasi Status -->
+                    <div id="orderStatus" class="hidden mt-6 p-5 rounded-2xl border-2 text-sm"></div>
+                </div>
+            </section>
+
+        </main>
+
+        <footer class="mt-12 text-center text-slate-400 text-xs">
+            <p>EAI Microservices Project - UTS</p>
+        </footer>
+    </div>
+
+    <!-- Script Utama -->
+    <script src="index.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Inisialisasi Ikon Lucide
+        lucide.createIcons();
+    </script>
+</body>
+</html>
